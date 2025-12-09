@@ -145,7 +145,13 @@ export default function AdminPage() {
     });
 
     if (!response.success) {
-      setError(response.error || 'Falha ao criar usuário');
+      // Mostra detalhes de validação se disponíveis
+      let errorMsg = response.error || 'Falha ao criar usuário';
+      if (response.details && Array.isArray(response.details)) {
+        const details = response.details.map((d: any) => d.message).join(', ');
+        errorMsg = `${errorMsg}: ${details}`;
+      }
+      setError(errorMsg);
       setCreating(false);
       return;
     }
@@ -153,7 +159,6 @@ export default function AdminPage() {
     setName('');
     setEmail('');
     setPassword('');
-    setCompany('');
     await loadUsers();
     setCreating(false);
     setSuccessMessage('Usuário criado com sucesso.');
